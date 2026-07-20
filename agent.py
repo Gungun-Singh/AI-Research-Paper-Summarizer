@@ -69,7 +69,7 @@ def summarize_paper(text: str) -> dict:
     if not text or len(text.strip()) == 0:
         return {"error": "No extractable text found in the PDF."}
 
-    MAX_CHARS = 12000
+    MAX_CHARS = 7000
 
     if len(text) > MAX_CHARS:
         text = text[:MAX_CHARS]
