@@ -9,12 +9,19 @@ from camel.configs import GroqConfig
 from camel.agents import ChatAgent
 
 # ------------------ LOAD API KEYS ------------------
+import streamlit as st
+
 load_dotenv("api.env")
 
 groq_api_key = os.getenv("GROQ_API_KEY")
 
 if not groq_api_key:
-    raise ValueError("❌ GROQ_API_KEY missing in api.env")
+    groq_api_key = st.secrets.get("GROQ_API_KEY")
+
+if not groq_api_key:
+    raise ValueError("GROQ_API_KEY not found")
+
+os.environ["GROQ_API_KEY"] = groq_api_key
 
 
 # ------------------ MODEL SETUP ------------------
@@ -55,13 +62,17 @@ def extract_pdf_text(pdf_path: str) -> str:
                 text += page_text + "\n"
     return text
 
-
 # ------------------ RESEARCH PAPER SUMMARY FUNCTION ------------------
 def summarize_paper(text: str) -> dict:
     """Produces structured academic summary output."""
-    
+
     if not text or len(text.strip()) == 0:
         return {"error": "No extractable text found in the PDF."}
+
+    MAX_CHARS = 12000
+
+    if len(text) > MAX_CHARS:
+        text = text[:MAX_CHARS]
 
     prompt = f"""
     You are an AI research paper summarization assistant.
